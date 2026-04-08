@@ -1,0 +1,38 @@
+---
+globs: *.py
+alwaysApply: false
+---
+# Python
+
+Target **Python 3.14+** (see `apps/api/pyproject.toml`). Prefer modern syntax and types the toolchain already uses.
+
+## Style and typing
+
+- Use built-in generics and unions: `list[str]`, `dict[str, Any]`, `str | None` (not `Optional` unless the file already does).
+- Annotate public APIs (route handlers, shared helpers, models). Let local inference cover obvious internals.
+- Prefer explicit errors over silent failures; avoid bare `except:` and empty `except` blocks.
+
+## FastAPI + Pydantic v2
+
+- **Pydantic v2**: use `model_dump()` / `model_dump(exclude_unset=True)` — not `.dict()`.
+- Declare request/response bodies as `BaseModel` subclasses; use `response_model` and appropriate `status_code` on routes.
+- Raise `HTTPException` with `status` constants (e.g. `status.HTTP_404_NOT_FOUND`) for expected API errors.
+
+```python
+# ❌ BAD (Pydantic v1 style)
+task.model_dump_json()  # ok
+task.dict()  # wrong on v2
+
+# ✅ GOOD
+task.model_dump(exclude_unset=True)
+```
+
+## Comments
+
+- **Always ship code with comments** in new or edited Python: brief inline notes where logic is non-obvious, and short docstrings on public functions, classes, and route handlers (purpose, main args/returns, notable side effects).
+- Prefer *why* and *non-obvious contracts* over restating what the code already says; avoid noise on trivial one-liners.
+- Use comments to separate logical blocks in longer functions (e.g. `# Validate input`, `# Persist and return`).
+
+## Dependencies
+
+- Add third-party packages only in `apps/api/pyproject.toml` under `[project].dependencies`; keep versions compatible with `requires-python`.
